@@ -20,7 +20,13 @@ function render(){
   $("feeds").replaceChildren();
   for(const feed of data.feeds){
     const b=document.createElement("button");
-    b.textContent=feed.title+(feed.error?" ⚠":"")+" ("+data.articles.filter(a=>a.feedUrl===feed.url&&unread(a)).length+")";
+    const name = document.createElement("span");
+    name.textContent = feed.title + (feed.error ? " ⚠" : "");
+    const count = document.createElement("span");
+    const unreadCount = data.articles.filter(a => a.feedUrl === feed.url && unread(a)).length;
+    count.textContent = String(unreadCount);
+    b.setAttribute("aria-label", name.textContent + ", " + unreadCount + " unread");
+    b.append(name, count);
     b.title=feed.error||feed.url;
     b.classList.toggle("selected",activeFeed===feed.url);
     b.addEventListener("click",()=>{activeFeed=feed.url;reading=false;render();});

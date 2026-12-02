@@ -92,8 +92,17 @@ browser.runtime.onMessage.addListener(async message => {
     return {ok:true};
   }
 });
-browser.runtime.onInstalled.addListener(() => {
+browser.runtime.onInstalled.addListener(async details => {
   browser.alarms.create("refresh", {periodInMinutes:POLL_MINUTES});
+  if (details.reason !== "install") return;
+  const {feeds} = await load();
+  if (feeds.length) return;
+  const starters = [
+    {url: "https://feeds.arstechnica.com/arstechnica/index", title: "Ars Technica"},
+    {url: "https://www.nasa.gov/news-release/feed/", title: "NASA News Releases"}
+  ];
+  await browser.storage.local.set({feeds: starters});
+  await refreshAll();
 });
 browser.runtime.onStartup.addListener(() => {
   browser.alarms.create("refresh", {periodInMinutes:POLL_MINUTES});
